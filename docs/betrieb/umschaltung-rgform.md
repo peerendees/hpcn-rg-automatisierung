@@ -34,7 +34,8 @@ Exit 0 heißt: alles bestanden.
 1. Entscheidungen von Marcus liegen vor: Go mit Zeitpunkt, Adresse, Zugangsschutz.
 2. Im Coolify läuft der aktuelle Stand von `main`, das Prüfskript ist auf der Prüfadresse grün.
 3. Den heutigen Wert des Eintrags `rgform` in Cloudflare (Zone `berent.ai`) notieren. Er ist der Rückweg.
-4. Zeitpunkt ohne laufende Rechnung wählen. Es ist mit einer Unterbrechung von wenigen Minuten zu rechnen.
+4. Direkt vorher einmal ohne neue Domain ausrollen. Scheitert der Bau, erst das klären.
+5. Zeitpunkt ohne laufende Rechnung wählen. Es ist mit einer Unterbrechung von wenigen Minuten zu rechnen.
 
 ## Umstellung
 
@@ -46,7 +47,7 @@ scheitern die Zertifikatsversuche, und Let's Encrypt bremst weitere Versuche aus
 2. **Abwarten**, bis der neue Wert ankommt (Gültigkeit des Eintrags am 26.12.2026: 30 Sekunden):
    `dig +short rgform.berent.ai`
 3. **Coolify:** In der Anwendung `hpcn-rgform` unter „Domains“ `https://rgform.berent.ai` ergänzen, die Prüfadresse vorerst
-   stehen lassen. „Redeploy“ auslösen, sonst übernimmt Caddy die Domain nicht.
+   stehen lassen. „Redeploy“ auslösen, sonst übernimmt Caddy die Domain nicht. Ein voller Bau dauert rund drei Minuten.
 4. **Zertifikat:** Caddy holt es selbst, das dauert in der Regel unter einer Minute.
    Vercel hat für die Adresse HSTS gesetzt. Browser lassen bis zum gültigen Zertifikat also keinen Aufruf zu, auch nicht
    mit „Trotzdem fortfahren“. Erst nach Schritt 5 Bescheid geben.
@@ -85,5 +86,7 @@ Rechnung erzeugt wurde.
 - **Neuer Stand:** Nach einem Merge in Coolify „Deploy“ auslösen. Es gibt noch keinen automatischen Deploy.
 - **Repo wird privat:** Coolify holt den Code heute als öffentliches Repo. Vor dem Umstellen auf privat das Repo in der
   GitHub-App des HPCN-Coolify freigeben und die Quelle der Anwendung darauf ändern, sonst scheitert der nächste Bau.
+- **Bau scheitert an einer Schrift:** `next/font` lädt die Schriften der Oberfläche beim Bauen von Google. Klappt das nicht,
+  bricht der Bau ab, und der laufende Stand bleibt online. Einfach noch einmal ausrollen.
 - **Healthcheck:** `/api/health` antwortet mit 503, solange `APPROVAL_SECRET` fehlt.
 - **Chromium:** Die Version kommt beim Bau aus Debian. Sicherheitsstände gibt es also nur mit einem neuen Bau ohne Cache.
