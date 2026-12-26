@@ -63,7 +63,9 @@ export async function docxToPdf(docxBuffer: Buffer): Promise<Buffer> {
   );
   try {
     const page = await browser.newPage();
-    await page.setContent(full, { waitUntil: "networkidle0", timeout: 60_000 });
+    // "load" statt "networkidle0": Das HTML lädt nichts nach (Bilder sind eingebettet), und unter Last geht
+    // direkt nach dem Browserstart das Leerlauf-Ereignis gelegentlich verloren. Dann hinge der Export 60 s.
+    await page.setContent(full, { waitUntil: "load", timeout: 60_000 });
     const pdf = await page.pdf({
       format: "A4",
       printBackground: true,
