@@ -16,15 +16,20 @@ Die Routen **`/api/approve-draft`** und **`/api/generate`** signieren die Freiga
 |----------|--------------|---------|
 | `APPROVAL_SECRET` | **Ja**, sobald `NODE_ENV=production` | Zufällige, lange Zeichenkette (z. B. `openssl rand -hex 32`). Nicht committen. |
 
-**Vercel** war nur als typisches Hosting für `rgform.berent.ai` gemeint — dasselbe gilt für **jeden** Production-Host (Cloudflare Pages, eigener Node-Server, …): dort `APPROVAL_SECRET` in den **Environment Variables** des Projekts anlegen und ein neues Deployment auslösen.
-
-**Was du nachziehen musst:**
-
-1. Ein Geheimnis erzeugen, z. B. `openssl rand -hex 32`.
-2. Im Hosting-Dashboard (z. B. Vercel → Projekt → Settings → Environment Variables) **`APPROVAL_SECRET`** für **Production** setzen.
-3. Redeploy, damit die Variable aktiv wird.
+Das Geheimnis z. B. mit `openssl rand -hex 32` erzeugen, beim Hoster als Umgebungsvariable setzen und neu ausrollen.
 
 Lokal ohne gesetzte Variable: es gibt einen **nur für Development** gedachten Fallback (unsicher, nie für Production nutzen).
+
+## Betrieb und Umzug auf den HPCN-VPS
+
+Heute läuft die App auf Vercel. Das Ziel ist das Coolify des HPCN-VPS, gebaut aus dem `Dockerfile`.
+Ablauf, Prüfungen und Rückweg: [docs/betrieb/umschaltung-rgform.md](docs/betrieb/umschaltung-rgform.md).
+
+```bash
+docker build -t rgform .
+docker run --rm -p 3000:3000 -e APPROVAL_SECRET="$(openssl rand -hex 32)" rgform
+node scripts/pruefe-ablauf.mjs http://127.0.0.1:3000
+```
 
 ## Vorlage DOCX
 
@@ -50,9 +55,3 @@ To learn more about Next.js, take a look at the following resources:
 - [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
